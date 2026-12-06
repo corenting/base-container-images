@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-slim
     if: github.event_name != 'schedule'
     outputs:
+      python-3_15: ${{ steps.filter.outputs.python-3_15 }}
+      python-3_15-gdal: ${{ steps.filter.outputs.python-3_15-gdal }}
       python-3_14: ${{ steps.filter.outputs.python-3_14 }}
       python-3_14-gdal: ${{ steps.filter.outputs.python-3_14-gdal }}
       debian-13: ${{ steps.filter.outputs.debian-13 }}
@@ -27,6 +29,12 @@ jobs:
         uses: dorny/paths-filter@v4
         with:
           filters: |
+            python-3_15:
+              - 'python/3.15/**'
+              - '.github/workflows/build-image.yml'
+            python-3_15-gdal:
+              - 'python/3.15-gdal/**'
+              - '.github/workflows/build-image.yml'
             python-3_14:
               - 'python/3.14/**'
               - '.github/workflows/build-image.yml'
@@ -36,6 +44,33 @@ jobs:
             debian-13:
               - 'debian/13/**'
               - '.github/workflows/build-image.yml'
+
+  python-3_15:
+    needs: changes
+    if: always() && (github.event_name == 'schedule' || needs.changes.outputs.python-3_15 == 'true')
+    uses: ./.github/workflows/build-image.yml
+    permissions:
+      contents: read
+      packages: write
+      security-events: write
+    with:
+      dockerfile_context: python/3.15
+      image_base: python
+      image_tag: 3.15
+
+  python-3_15-gdal:
+    needs: [changes, python-3_15]
+    if: always() && !failure() && !cancelled() && (github.event_name == 'schedule' || needs.changes.outputs.python-3_15 == 'true' || needs.changes.outputs.python-3_15-gdal == 'true')
+    uses: ./.github/workflows/build-image.yml
+    permissions:
+      contents: read
+      packages: write
+      security-events: write
+    with:
+      dockerfile_context: python/3.15-gdal
+      image_base: python
+      image_tag: 3.15-gdal
+
 
   python-3_14:
     needs: changes
