@@ -1,4 +1,4 @@
-FROM ghcr.io/corenting/base-container-images/python:3.15
+FROM ghcr.io/corenting/base-container-images/python:3.15@sha256:3df1c4186b04efc80d1913a9f048aa065cf18a7192feac7708f77700d042e8a7
 USER root
 
 # Install GDAL
