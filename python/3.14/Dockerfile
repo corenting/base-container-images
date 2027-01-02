@@ -1,5 +1,5 @@
 # Python system base
-FROM python:3.14-trixie AS base
+FROM python:3.14-trixie@sha256:1a2244eb9c1f40330594e20bc12c862ec8c3aba4ad6f8d027305f24e5330f561 AS base
 
 # renovate: depName=dumb-init
 ARG DUMB_INIT_VERSION=1.2.5-3
